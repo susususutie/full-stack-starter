@@ -1,0 +1,11 @@
+# backend
+__pycache__
+.pytest_cache
+.venv
+
+# frontend
+node_modules
+dist
+.DS_Store
+.env.local
+.env.*.local

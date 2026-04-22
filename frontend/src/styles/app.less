@@ -1,0 +1,227 @@
+:root {
+  color: #17312e;
+  background: #f6f8f7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    linear-gradient(135deg, rgba(21, 127, 114, 0.08), transparent 34%),
+    linear-gradient(315deg, rgba(214, 69, 69, 0.08), transparent 30%),
+    #f6f8f7;
+}
+
+button,
+input,
+textarea {
+  letter-spacing: 0;
+}
+
+.app-shell {
+  width: min(1180px, calc(100vw - 32px));
+  margin: 0 auto;
+  padding: 28px 0 48px;
+}
+
+.hero-band {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 28px;
+  min-height: 260px;
+  padding: 34px;
+  overflow: hidden;
+  border: 1px solid rgba(21, 127, 114, 0.16);
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.8), transparent 18%),
+    linear-gradient(135deg, #f8fbfa 0%, #e7f2ef 55%, #fff2ed 100%);
+}
+
+.hero-band::before {
+  position: absolute;
+  inset: auto 0 0;
+  height: 88px;
+  pointer-events: none;
+  content: '';
+  background:
+    linear-gradient(90deg, rgba(21, 127, 114, 0.2) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(21, 127, 114, 0.16) 1px, transparent 1px);
+  background-size: 42px 22px;
+  mask-image: linear-gradient(to top, black, transparent);
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  max-width: 720px;
+}
+
+.hero-copy .ant-typography {
+  max-width: min(680px, 100%);
+  overflow-wrap: anywhere;
+}
+
+.hero-copy > span.ant-typography {
+  display: block;
+  width: 100%;
+  white-space: normal;
+}
+
+.hero-copy h1.ant-typography {
+  margin: 14px 0 12px;
+  color: #12302c;
+  font-size: 46px;
+  line-height: 1.08;
+  letter-spacing: 0;
+}
+
+.hero-panel {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  display: grid;
+  min-width: 0;
+  gap: 14px;
+}
+
+.panel-grid {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid rgba(21, 127, 114, 0.18);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.74);
+  box-shadow: 0 16px 38px rgba(21, 127, 114, 0.08);
+  backdrop-filter: blur(12px);
+}
+
+.panel-grid .anticon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  color: #ffffff;
+  border-radius: 8px;
+  background: #157f72;
+  font-size: 22px;
+}
+
+.panel-grid strong {
+  display: block;
+  margin-top: 4px;
+  overflow: hidden;
+  color: #17312e;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.metric-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 18px 0;
+}
+
+.metric-row .ant-card {
+  border-color: rgba(21, 127, 114, 0.14);
+  box-shadow: 0 10px 26px rgba(23, 49, 46, 0.05);
+}
+
+.content-section {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid rgba(21, 127, 114, 0.14);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 18px 44px rgba(23, 49, 46, 0.07);
+}
+
+.toolbar {
+  margin-bottom: 18px;
+}
+
+.center-name {
+  font-weight: 700;
+  color: #17312e;
+}
+
+.ant-table-wrapper .ant-table {
+  overflow: hidden;
+  border: 1px solid #e3ebe8;
+  border-radius: 8px;
+}
+
+@media (max-width: 900px) {
+  .hero-band {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .metric-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    width: min(calc(100vw - 20px), 1180px);
+    padding-top: 10px;
+  }
+
+  .hero-band {
+    min-height: auto;
+    padding: 22px;
+  }
+
+  .hero-copy h1.ant-typography {
+    font-size: 34px;
+  }
+
+  .hero-copy > span.ant-typography {
+    word-break: break-all;
+  }
+
+  .hero-panel,
+  .toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .toolbar .ant-form {
+    display: grid;
+    gap: 10px;
+  }
+
+  .toolbar .ant-form-item {
+    margin-inline-end: 0;
+  }
+
+  .toolbar .ant-space,
+  .toolbar .ant-btn,
+  .toolbar .ant-input-affix-wrapper {
+    width: 100%;
+  }
+}
