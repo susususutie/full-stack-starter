@@ -1,5 +1,6 @@
 import pytest
 
+from app.common.constants import DEFAULT_DATA_CENTER_COLOR
 from app.common.exception.base import OperationFailed, ParamsError
 from app.extensions.db import db
 from app.models.audit_log import AuditLog
@@ -12,13 +13,27 @@ def test_create_center_success(app):
         {
             "name": "生产中心",
             "description": "主生产数据中心",
-            "address": "上海",
+            "address": {
+                "provinceCode": "310000",
+                "cityCode": "310100",
+                "districtCode": "310115",
+            },
         }
     )
 
     assert result["id"] is not None
     assert result["name"] == "生产中心"
     assert result["is_default"] is False
+    assert result["color"] == DEFAULT_DATA_CENTER_COLOR
+    assert result["address"] == {
+        "provinceCode": "310000",
+        "provinceName": "上海市",
+        "cityCode": "310100",
+        "cityName": "上海市",
+        "districtCode": "310115",
+        "districtName": "浦东新区",
+        "detail": None,
+    }
     assert AuditLog.query.filter_by(action_type="create").count() == 1
 
 
@@ -61,12 +76,24 @@ def test_update_center_success(app):
         created["id"],
         {
             "name": "生产中心A",
-            "address": "北京",
+            "address": {
+                "provinceCode": "110000",
+                "cityCode": "110100",
+                "districtCode": "110105",
+            },
         },
     )
 
     assert result["name"] == "生产中心A"
-    assert result["address"] == "北京"
+    assert result["address"] == {
+        "provinceCode": "110000",
+        "provinceName": "北京市",
+        "cityCode": "110100",
+        "cityName": "北京市",
+        "districtCode": "110105",
+        "districtName": "朝阳区",
+        "detail": None,
+    }
     assert AuditLog.query.filter_by(action_type="update").count() == 1
 
 
@@ -76,6 +103,18 @@ def test_update_center_duplicate_name_failed(app):
 
     with pytest.raises(ParamsError, match="数据中心名称已存在"):
         CenterService.update_center(first["id"], {"name": "灾备中心"})
+
+
+def test_create_center_invalid_color_failed(app):
+    with pytest.raises(ParamsError, match="数据中心颜色不在允许范围内"):
+        CenterService.create_center({"name": "生产中心", "color": "#000000"})
+
+
+def test_update_center_invalid_color_failed(app):
+    created = CenterService.create_center({"name": "生产中心"})
+
+    with pytest.raises(ParamsError, match="数据中心颜色不在允许范围内"):
+        CenterService.update_center(created["id"], {"color": "#000000"})
 
 
 def test_default_center_cannot_delete(app):
@@ -109,7 +148,16 @@ def test_deleted_center_not_returned_in_page(app):
 
 def test_create_update_delete_write_audit_log(app):
     created = CenterService.create_center({"name": "生产中心"})
-    CenterService.update_center(created["id"], {"address": "上海"})
+    CenterService.update_center(
+        created["id"],
+        {
+            "address": {
+                "provinceCode": "310000",
+                "cityCode": "310100",
+                "districtCode": "310115",
+            }
+        },
+    )
     CenterService.delete_center(created["id"])
 
     actions = [log.action_type for log in AuditLog.query.order_by(AuditLog.id)]
@@ -125,3 +173,35 @@ def test_get_delete_info(app):
         "can_delete": True,
         "reason": "",
     }
+
+
+def test_create_center_string_address_failed(app):
+    with pytest.raises(ParamsError, match="地址必须为地区对象"):
+        CenterService.create_center({"name": "生产中心", "address": "上海"})
+
+
+def test_create_center_incomplete_address_failed(app):
+    with pytest.raises(ParamsError, match="地址需完整选择省、市、区"):
+        CenterService.create_center(
+            {
+                "name": "生产中心",
+                "address": {
+                    "provinceCode": "310000",
+                    "cityCode": "310100",
+                },
+            }
+        )
+
+
+def test_create_center_invalid_address_code_failed(app):
+    with pytest.raises(ParamsError, match="地址所选行政区不存在"):
+        CenterService.create_center(
+            {
+                "name": "生产中心",
+                "address": {
+                    "provinceCode": "310000",
+                    "cityCode": "310100",
+                    "districtCode": "999999",
+                },
+            }
+        )

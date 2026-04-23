@@ -10,6 +10,12 @@ class BaseConfig:
     JSON_AS_ASCII = False
     AUTO_CREATE_TABLES = False
 
+    # JWT Settings
+    JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "change-this-secret-in-production")
+    JWT_ACCESS_TOKEN_EXPIRES = 900  # 15 minutes
+    JWT_REFRESH_TOKEN_EXPIRES = 604800  # 7 days
+    JWT_ALGORITHM = "HS256"
+
 
 class DevelopConfig(BaseConfig):
     DEBUG = True

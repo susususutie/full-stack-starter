@@ -1,11 +1,15 @@
 const SUCCESS_CODE = 100000;
 
 async function request(path, options = {}) {
+  const token = localStorage.getItem('auth_access_token');
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(options.headers || {})
+  };
+
   const response = await fetch(path, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers || {})
-    },
+    headers,
     ...options
   });
 
@@ -31,6 +35,10 @@ export function createDataCenter(data) {
     method: 'POST',
     body: JSON.stringify(data)
   });
+}
+
+export function getRegionOptions() {
+  return request('/data_center/regions');
 }
 
 export function updateDataCenter(id, data) {

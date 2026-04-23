@@ -1,9 +1,12 @@
+import sqlite3
 from unittest.mock import patch
 
 from app import create_app
+from app.common.constants import DEFAULT_DATA_CENTER_COLOR
 from app.extensions.db import db
 from app.models.data_center import DataCenter
 from config.setting import DevelopConfig
+from sqlalchemy import text
 
 
 def test_create_center_route_returns_success_response(client):
@@ -11,7 +14,14 @@ def test_create_center_route_returns_success_response(client):
         "id": 1,
         "name": "生产中心",
         "description": "主生产数据中心",
-        "address": "上海",
+        "address": {
+            "provinceCode": "310000",
+            "provinceName": "上海市",
+            "cityCode": "310100",
+            "cityName": "上海市",
+            "districtCode": "310115",
+            "districtName": "浦东新区",
+        },
         "is_default": False,
     }
     with patch(
@@ -23,7 +33,11 @@ def test_create_center_route_returns_success_response(client):
             json={
                 "name": "生产中心",
                 "description": "主生产数据中心",
-                "address": "上海",
+                "address": {
+                    "provinceCode": "310000",
+                    "cityCode": "310100",
+                    "districtCode": "310115",
+                },
             },
         )
 
@@ -37,7 +51,11 @@ def test_create_center_route_returns_success_response(client):
         {
             "name": "生产中心",
             "description": "主生产数据中心",
-            "address": "上海",
+            "address": {
+                "provinceCode": "310000",
+                "cityCode": "310100",
+                "districtCode": "310115",
+            },
         }
     )
 
@@ -86,6 +104,23 @@ def test_detail_route_returns_success_response(client):
     assert response.json["result"] == expected
 
 
+def test_region_options_route_returns_success_response(client):
+    expected = [{"code": "310000", "name": "上海市", "children": []}]
+    with patch(
+        "app.apis.data_center.view.CenterService.get_region_options",
+        return_value=expected,
+    ) as mocked:
+        response = client.get("/data_center/regions")
+
+    assert response.status_code == 200
+    assert response.json == {
+        "code": 100000,
+        "message": "成功",
+        "result": {"items": expected},
+    }
+    mocked.assert_called_once_with()
+
+
 def test_develop_app_auto_creates_tables(tmp_path, monkeypatch):
     database_url = f"sqlite:///{tmp_path / 'develop.db'}"
     monkeypatch.setattr(DevelopConfig, "SQLALCHEMY_DATABASE_URI", database_url)
@@ -95,3 +130,60 @@ def test_develop_app_auto_creates_tables(tmp_path, monkeypatch):
     with flask_app.app_context():
         assert db.session.query(DataCenter).count() == 0
         db.drop_all()
+
+
+def test_develop_app_auto_adds_legacy_data_center_columns(tmp_path, monkeypatch):
+    db_path = tmp_path / "legacy.db"
+    connection = sqlite3.connect(db_path)
+    try:
+        connection.execute(
+            """
+            CREATE TABLE data_center (
+                id INTEGER NOT NULL PRIMARY KEY,
+                name VARCHAR(64) NOT NULL,
+                description VARCHAR(255),
+                address VARCHAR(255),
+                is_default BOOLEAN NOT NULL,
+                is_deleted BOOLEAN NOT NULL,
+                created_at DATETIME NOT NULL,
+                updated_at DATETIME NOT NULL
+            )
+            """
+        )
+        connection.execute(
+            """
+            INSERT INTO data_center
+            (id, name, description, address, is_default, is_deleted, created_at, updated_at)
+            VALUES
+            (1, '旧数据中心', 'legacy', 'old address', 0, 0, '2026-01-01 00:00:00', '2026-01-01 00:00:00')
+            """
+        )
+        connection.commit()
+    finally:
+        connection.close()
+
+    database_url = f"sqlite:///{db_path}"
+    monkeypatch.setattr(DevelopConfig, "SQLALCHEMY_DATABASE_URI", database_url)
+
+    flask_app = create_app("develop")
+
+    with flask_app.app_context():
+        columns = {
+            row["name"]
+            for row in db.session.execute(
+                text("PRAGMA table_info(data_center)")
+            ).mappings()
+        }
+        assert {
+            "address_province_code",
+            "address_province",
+            "address_city_code",
+            "address_city",
+            "address_district_code",
+            "address_district",
+            "color",
+        }.issubset(columns)
+        color = db.session.execute(
+            text("SELECT color FROM data_center WHERE id = 1")
+        ).scalar_one()
+        assert color == DEFAULT_DATA_CENTER_COLOR

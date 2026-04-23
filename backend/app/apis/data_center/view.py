@@ -5,6 +5,7 @@ from app.apis.data_center.serializer import (
     center_create_req_model,
     center_page_req_args,
     center_page_res_model,
+    region_options_res_model,
     center_res_model,
     center_update_req_model,
     delete_info_res_model,
@@ -30,6 +31,15 @@ class DataCenters(Resource):
     @ns.response(200, "成功", center_res_model)
     def post(self):
         result = CenterService.create_center(ns.payload or {})
+        return SuccessResponse(result=result)
+
+
+@ns.route("/regions")
+class DataCenterRegions(Resource):
+    @require_auth()
+    @ns.response(200, "成功", region_options_res_model)
+    def get(self):
+        result = {"items": CenterService.get_region_options()}
         return SuccessResponse(result=result)
 
 

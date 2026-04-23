@@ -26,6 +26,16 @@ export default defineConfig(({ mode }) => ({
         changeOrigin: true,
         secure: false
       },
+      '/auth': {
+        target: getProxyTarget(mode),
+        changeOrigin: true,
+        secure: false
+      },
+      '/user': {
+        target: getProxyTarget(mode),
+        changeOrigin: true,
+        secure: false
+      },
       '/swagger': {
         target: getProxyTarget(mode),
         changeOrigin: true,

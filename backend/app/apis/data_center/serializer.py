@@ -3,12 +3,35 @@ from flask_restx import Namespace, fields, reqparse
 
 ns = Namespace("data_center", description="数据中心管理", path="/data_center")
 
+address_model = ns.model(
+    "DataCenterAddress",
+    {
+        "provinceCode": fields.String(required=True, description="省编码"),
+        "provinceName": fields.String(required=False, description="省名称"),
+        "cityCode": fields.String(required=True, description="市编码"),
+        "cityName": fields.String(required=False, description="市名称"),
+        "districtCode": fields.String(required=True, description="区编码"),
+        "districtName": fields.String(required=False, description="区名称"),
+        "detail": fields.String(required=False, description="详细地址"),
+    },
+)
+
+region_option_model = ns.model(
+    "RegionOption",
+    {
+        "code": fields.String(description="行政区编码"),
+        "name": fields.String(description="行政区名称"),
+        "children": fields.List(fields.Raw, description="下级行政区"),
+    },
+)
+
 center_create_req_model = ns.model(
     "CreateDataCenterRequest",
     {
         "name": fields.String(required=True, description="数据中心名称"),
         "description": fields.String(required=False, description="描述"),
-        "address": fields.String(required=False, description="地址"),
+        "address": fields.Nested(address_model, required=False, description="地址"),
+        "color": fields.String(required=False, description="颜色"),
     },
 )
 
@@ -17,8 +40,9 @@ center_update_req_model = ns.model(
     {
         "name": fields.String(required=False, description="数据中心名称"),
         "description": fields.String(required=False, description="描述"),
-        "address": fields.String(required=False, description="地址"),
+        "address": fields.Nested(address_model, required=False, description="地址"),
         "is_default": fields.Boolean(required=False, description="是否默认数据中心"),
+        "color": fields.String(required=False, description="颜色"),
     },
 )
 
@@ -28,8 +52,9 @@ center_res_model = ns.model(
         "id": fields.Integer(description="数据中心ID"),
         "name": fields.String(description="数据中心名称"),
         "description": fields.String(description="描述"),
-        "address": fields.String(description="地址"),
+        "address": fields.Nested(address_model, description="地址"),
         "is_default": fields.Boolean(description="是否默认数据中心"),
+        "color": fields.String(description="颜色"),
     },
 )
 
@@ -40,6 +65,13 @@ center_page_res_model = ns.model(
         "total": fields.Integer(description="总数"),
         "page": fields.Integer(description="页码"),
         "per_page": fields.Integer(description="每页数量"),
+    },
+)
+
+region_options_res_model = ns.model(
+    "RegionOptionsResponse",
+    {
+        "items": fields.List(fields.Nested(region_option_model)),
     },
 )
 

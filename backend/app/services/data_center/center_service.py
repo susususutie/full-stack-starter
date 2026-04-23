@@ -1,10 +1,19 @@
+from app.common.constants import (
+    DATA_CENTER_COLOR_OPTIONS,
+    DEFAULT_DATA_CENTER_COLOR,
+)
 from app.common.exception.base import OperationFailed, ParamsError
 from app.extensions.db import db, db_commit, db_flush
 from app.models.audit_log import AuditLog
 from app.models.data_center import DataCenter
+from app.services.data_center.region_service import RegionService
 
 
 class CenterService:
+    @staticmethod
+    def get_region_options() -> list[dict]:
+        return RegionService.get_region_options()
+
     @staticmethod
     def create_center(data: dict) -> dict:
         clean_data = CenterService._clean_center_data(data, required_name=True)
@@ -136,20 +145,24 @@ class CenterService:
             "id": center.id,
             "name": center.name,
             "description": center.description,
-            "address": center.address,
+            "address": CenterService._serialize_address(center),
             "is_default": center.is_default,
+            "color": center.color,
         }
 
     @staticmethod
     def _clean_center_data(data: dict, required_name: bool) -> dict:
         data = data or {}
-        allowed_fields = {"name", "description", "address", "is_default"}
+        allowed_fields = {"name", "description", "address", "is_default", "color"}
         clean_data = {}
 
         for key in allowed_fields:
             if key not in data:
                 continue
             value = data.get(key)
+            if key == "address":
+                clean_data.update(CenterService._normalize_address(value))
+                continue
             if isinstance(value, str):
                 value = value.strip()
             clean_data[key] = value
@@ -160,7 +173,36 @@ class CenterService:
         if "name" in clean_data and not name:
             raise ParamsError(message="数据中心名称不能为空")
 
+        if "color" not in clean_data:
+            if required_name:
+                clean_data["color"] = DEFAULT_DATA_CENTER_COLOR
+            return clean_data
+
+        color = clean_data.get("color") or DEFAULT_DATA_CENTER_COLOR
+        if color not in DATA_CENTER_COLOR_OPTIONS:
+            raise ParamsError(message="数据中心颜色不在允许范围内")
+        clean_data["color"] = color
+
         return clean_data
+
+    @staticmethod
+    def _serialize_address(center: DataCenter) -> dict | None:
+        parts = {
+            "provinceCode": center.address_province_code,
+            "provinceName": center.address_province,
+            "cityCode": center.address_city_code,
+            "cityName": center.address_city,
+            "districtCode": center.address_district_code,
+            "districtName": center.address_district,
+            "detail": center.address_detail,
+        }
+        if any(v for k, v in parts.items() if k != "detail"):
+            return parts
+        return None
+
+    @staticmethod
+    def _normalize_address(address) -> dict:
+        return RegionService.normalize_address(address)
 
     @staticmethod
     def _positive_int(value, field_name: str, default: int) -> int:
