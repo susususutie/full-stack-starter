@@ -1,8 +1,12 @@
 from flask_restx import Namespace, fields, reqparse
 
+from app.common.validators import positive_int
 
+
+# 第 1 步：定义 Namespace（带路径）
 ns = Namespace("data_center", description="数据中心管理", path="/data_center")
 
+# 第 2 步：定义请求/响应模型
 address_model = ns.model(
     "DataCenterAddress",
     {
@@ -83,7 +87,8 @@ delete_info_res_model = ns.model(
     },
 )
 
+# 第 3 步：定义请求参数
 center_page_req_args = reqparse.RequestParser()
-center_page_req_args.add_argument("page", type=int, default=1, location="args")
-center_page_req_args.add_argument("per_page", type=int, default=10, location="args")
+center_page_req_args.add_argument("page", type=positive_int, default=1, location="args")
+center_page_req_args.add_argument("per_page", type=positive_int, default=10, location="args")
 center_page_req_args.add_argument("name", type=str, required=False, location="args")

@@ -31,10 +31,8 @@ class CenterService:
 
     @staticmethod
     def get_center_page(args: dict) -> dict:
-        page = CenterService._positive_int(args.get("page"), "page", default=1)
-        per_page = CenterService._positive_int(
-            args.get("per_page"), "per_page", default=10
-        )
+        page = args.get("page")
+        per_page = args.get("per_page")
         name = (args.get("name") or "").strip()
 
         query = DataCenter.query.filter(DataCenter.is_deleted.is_(False))
@@ -204,17 +202,6 @@ class CenterService:
     def _normalize_address(address) -> dict:
         return RegionService.normalize_address(address)
 
-    @staticmethod
-    def _positive_int(value, field_name: str, default: int) -> int:
-        if value in (None, ""):
-            return default
-        try:
-            number = int(value)
-        except (TypeError, ValueError) as exc:
-            raise ParamsError(message=f"{field_name}必须为正整数") from exc
-        if number <= 0:
-            raise ParamsError(message=f"{field_name}必须为正整数")
-        return number
 
     @staticmethod
     def _create_audit_log(action_type: str, resource_id: int, content: str):

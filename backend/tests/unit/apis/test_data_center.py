@@ -5,8 +5,28 @@ from app import create_app
 from app.common.constants import DEFAULT_DATA_CENTER_COLOR
 from app.extensions.db import db
 from app.models.data_center import DataCenter
+from app.models.user import User, UserRole
 from config.setting import DevelopConfig
 from sqlalchemy import text
+
+
+def _auth_headers(client):
+    user = User.create(
+        {
+            "username": "api_tester",
+            "email": "api_tester@example.com",
+            "role": UserRole.ADMIN,
+        }
+    )
+    user.set_password("admin123456")
+    db.session.commit()
+
+    response = client.post(
+        "/auth/login",
+        json={"username": "api_tester", "password": "admin123456"},
+    )
+    token = response.json["result"]["access_token"]
+    return {"Authorization": f"Bearer {token}"}
 
 
 def test_create_center_route_returns_success_response(client):
@@ -39,6 +59,7 @@ def test_create_center_route_returns_success_response(client):
                     "districtCode": "310115",
                 },
             },
+            headers=_auth_headers(client),
         )
 
     assert response.status_code == 200
@@ -71,7 +92,10 @@ def test_page_route_passes_query_args_to_service(client):
         "app.apis.data_center.view.CenterService.get_center_page",
         return_value=expected,
     ) as mocked:
-        response = client.get("/data_center?page=2&per_page=5&name=生产")
+        response = client.get(
+            "/data_center?page=2&per_page=5&name=生产",
+            headers=_auth_headers(client),
+        )
 
     assert response.status_code == 200
     assert response.json == {
@@ -98,7 +122,7 @@ def test_detail_route_returns_success_response(client):
         "app.apis.data_center.view.CenterService.get_center_detail",
         return_value=expected,
     ):
-        response = client.get("/data_center/1")
+        response = client.get("/data_center/1", headers=_auth_headers(client))
 
     assert response.status_code == 200
     assert response.json["result"] == expected
@@ -110,7 +134,7 @@ def test_region_options_route_returns_success_response(client):
         "app.apis.data_center.view.CenterService.get_region_options",
         return_value=expected,
     ) as mocked:
-        response = client.get("/data_center/regions")
+        response = client.get("/data_center/regions", headers=_auth_headers(client))
 
     assert response.status_code == 200
     assert response.json == {
@@ -128,7 +152,7 @@ def test_develop_app_auto_creates_tables(tmp_path, monkeypatch):
     flask_app = create_app("develop")
 
     with flask_app.app_context():
-        assert db.session.query(DataCenter).count() == 0
+        assert db.session.query(DataCenter).count() == 2
         db.drop_all()
 
 
@@ -187,3 +211,20 @@ def test_develop_app_auto_adds_legacy_data_center_columns(tmp_path, monkeypatch)
             text("SELECT color FROM data_center WHERE id = 1")
         ).scalar_one()
         assert color == DEFAULT_DATA_CENTER_COLOR
+
+
+def test_develop_app_auto_creates_three_bootstrap_users(tmp_path, monkeypatch):
+    database_url = f"sqlite:///{tmp_path / 'bootstrap.db'}"
+    monkeypatch.setattr(DevelopConfig, "SQLALCHEMY_DATABASE_URI", database_url)
+
+    flask_app = create_app("develop")
+
+    with flask_app.app_context():
+        usernames = {
+            row.username
+            for row in User.query.filter(
+                User.username.in_(["admin", "user_a", "user_b"])
+            ).all()
+        }
+        assert usernames == {"admin", "user_a", "user_b"}
+        db.drop_all()

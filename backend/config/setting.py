@@ -6,9 +6,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 class BaseConfig:
+    DEBUG = False
+
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    JSON_AS_ASCII = False
     AUTO_CREATE_TABLES = False
+    JSON_SORT_KEYS = False  # 不排序 key，保持原有顺序
 
     # JWT Settings
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "change-this-secret-in-production")
