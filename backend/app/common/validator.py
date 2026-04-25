@@ -17,12 +17,15 @@ def positive_int(value):
 
     抛出 BadRequest 异常，由 @api.errorhandler(HTTPException) 统一处理
     """
-    if value is None or value == "":
-        return value
+    if value is None:
+        return None
+    value_str = str(value).strip()
+    if not value_str:
+        return None
     try:
-        number = int(value)
+        number = int(value_str)
     except (TypeError, ValueError):
-        raise BadRequest(description="必须为正整数")
+        return None
     if number <= 0:
-        raise BadRequest(description="必须为正整数")
+        return None
     return number

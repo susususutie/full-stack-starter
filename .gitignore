@@ -9,3 +9,10 @@ dist
 .DS_Store
 .env.local
 .env.*.local
+
+
+# Secrets
+.env*
+
+
+Thumbs.db

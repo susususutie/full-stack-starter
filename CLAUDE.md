@@ -91,3 +91,11 @@ frontend/src/
 - `FLASK_CONFIG=develop|testing|production` 控制配置环境
 - `backend/config/setting.py` 定义各环境配置
 - 默认使用 `develop.db` SQLite 数据库
+
+## python
+
+遵循 PEP 8 的代码风格，及社区通用规范
+
+- 模块文件名使用单数：如 `constant.py`、`validator.py`、`exception.py`、`response.py`
+- 异常命名使用 `Error` 后缀：符合 Python 标准库惯例（`ValueError`、`TypeError` 等）
+- 使用**显式导入**，不通过 `__init__.py` 重新导出

@@ -1,0 +1,26 @@
+info:
+  name: create data center
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://127.0.0.1:5000/api/data_center
+  params:
+    - name: ""
+      value: ""
+      type: query
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{$randomProductName}}",
+        "description": "{{$randomJobDescriptor}}"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
