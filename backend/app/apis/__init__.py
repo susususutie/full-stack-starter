@@ -3,8 +3,6 @@ from flask_restx import Api
 from werkzeug.exceptions import HTTPException
 
 from app.common.exception import BaseAPIException
-from app.apis.data_center.serializer import ns as data_center_ns
-from app.apis.data_center import view  # noqa: F401
 
 
 bp = Blueprint("api", __name__)
@@ -85,7 +83,8 @@ def register_namespaces():
 
     每个业务模块的 views.py 被导入时，会自动注册路由装饰器
     """
-    from .data_center import ns as data_center_ns
+    from .data_center.serializer import ns as data_center_ns
+    from .data_center.view import ns as _data_center_ns  # noqa: F401
 
     api.add_namespace(data_center_ns)
 
@@ -95,4 +94,11 @@ def register_namespaces():
 
     # 预留：未来添加其他模块
     # from .assets import ns as assets_ns
+    # from .assets.view import ns as _assets_ns  # noqa: F401 只是为了触发路由注册
     # api.add_namespace(assets_ns)
+
+
+__all__ = [
+    "bp",
+    "register_namespaces",
+]

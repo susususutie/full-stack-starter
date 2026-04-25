@@ -1,7 +1,7 @@
 import pytest
 
-from app.common.constants import DEFAULT_DATA_CENTER_COLOR
-from app.common.exception.base import OperationFailed, ParamsError
+from app.common.constant import DEFAULT_DATA_CENTER_COLOR
+from app.common.exception import OperationError, ParamError
 from app.extensions.db import db
 from app.models.audit_log import AuditLog
 from app.models.data_center import DataCenter
@@ -40,7 +40,7 @@ def test_create_center_success(app):
 def test_create_center_duplicate_name_failed(app):
     CenterService.create_center({"name": "生产中心"})
 
-    with pytest.raises(ParamsError, match="数据中心名称已存在"):
+    with pytest.raises(ParamError, match="数据中心名称已存在"):
         CenterService.create_center({"name": "生产中心"})
 
 
@@ -65,7 +65,7 @@ def test_get_center_detail_success(app):
 
 
 def test_get_missing_center_detail_failed(app):
-    with pytest.raises(ParamsError, match="数据中心不存在"):
+    with pytest.raises(ParamError, match="数据中心不存在"):
         CenterService.get_center_detail(999)
 
 
@@ -101,19 +101,19 @@ def test_update_center_duplicate_name_failed(app):
     first = CenterService.create_center({"name": "生产中心"})
     CenterService.create_center({"name": "灾备中心"})
 
-    with pytest.raises(ParamsError, match="数据中心名称已存在"):
+    with pytest.raises(ParamError, match="数据中心名称已存在"):
         CenterService.update_center(first["id"], {"name": "灾备中心"})
 
 
 def test_create_center_invalid_color_failed(app):
-    with pytest.raises(ParamsError, match="数据中心颜色不在允许范围内"):
+    with pytest.raises(ParamError, match="数据中心颜色不在允许范围内"):
         CenterService.create_center({"name": "生产中心", "color": "#000000"})
 
 
 def test_update_center_invalid_color_failed(app):
     created = CenterService.create_center({"name": "生产中心"})
 
-    with pytest.raises(ParamsError, match="数据中心颜色不在允许范围内"):
+    with pytest.raises(ParamError, match="数据中心颜色不在允许范围内"):
         CenterService.update_center(created["id"], {"color": "#000000"})
 
 
@@ -121,7 +121,7 @@ def test_default_center_cannot_delete(app):
     center = DataCenter.create({"name": "默认中心", "is_default": True})
     db.session.commit()
 
-    with pytest.raises(OperationFailed, match="默认数据中心不能删除"):
+    with pytest.raises(OperationError, match="默认数据中心不能删除"):
         CenterService.delete_center(center.id)
 
 
@@ -176,12 +176,12 @@ def test_get_delete_info(app):
 
 
 def test_create_center_string_address_failed(app):
-    with pytest.raises(ParamsError, match="地址必须为地区对象"):
+    with pytest.raises(ParamError, match="地址必须为地区对象"):
         CenterService.create_center({"name": "生产中心", "address": "上海"})
 
 
 def test_create_center_incomplete_address_failed(app):
-    with pytest.raises(ParamsError, match="地址需完整选择省、市、区"):
+    with pytest.raises(ParamError, match="地址需完整选择省、市、区"):
         CenterService.create_center(
             {
                 "name": "生产中心",
@@ -194,7 +194,7 @@ def test_create_center_incomplete_address_failed(app):
 
 
 def test_create_center_invalid_address_code_failed(app):
-    with pytest.raises(ParamsError, match="地址所选行政区不存在"):
+    with pytest.raises(ParamError, match="地址所选行政区不存在"):
         CenterService.create_center(
             {
                 "name": "生产中心",

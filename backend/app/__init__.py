@@ -1,11 +1,11 @@
 import os
 
-from config.setting import config_map
 from flask import Flask
 from sqlalchemy import inspect, text
 
-from app.common.constants import DEFAULT_DATA_CENTER_COLOR
-from app.common.exception.base import BaseAPIException
+from config.setting import config_map
+from app.common.constant import DEFAULT_DATA_CENTER_COLOR
+from app.common.exception import BaseAPIException
 from app.extensions.db import db
 from app.models.data_center import DataCenter
 
@@ -22,7 +22,7 @@ def create_app(config_name=None):
 
     from .apis import bp, register_namespaces
     register_namespaces()
-    app.register_blueprint(bp, url_prefix='/api')
+    app.register_blueprint(bp, url_prefix="/api")
 
     register_error_handlers(app)
     ensure_database(app)

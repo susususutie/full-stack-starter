@@ -2,7 +2,7 @@ from datetime import datetime
 
 from sqlalchemy import BigInteger, Integer
 
-from app.common.constants import DEFAULT_DATA_CENTER_COLOR
+from app.common.constant import DEFAULT_DATA_CENTER_COLOR
 from app.extensions.db import db
 
 

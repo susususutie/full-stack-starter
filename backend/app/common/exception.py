@@ -21,7 +21,7 @@ class BaseAPIException(Exception):
         super().__init__(self.message)
 
 
-class ParamsError(BaseAPIException):
+class ParamError(BaseAPIException):
     """
     参数错误异常
 
@@ -36,7 +36,7 @@ class ParamsError(BaseAPIException):
         super().__init__(self.message)
 
 
-class OperationFailed(BaseAPIException):
+class OperationError(BaseAPIException):
     """
     操作失败异常
 

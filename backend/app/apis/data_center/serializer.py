@@ -1,6 +1,6 @@
 from flask_restx import Namespace, fields, reqparse
 
-from app.common.validators import positive_int
+from app.common.validator import positive_int
 
 
 # 第 1 步：定义 Namespace（带路径）

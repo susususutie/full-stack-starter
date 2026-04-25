@@ -3,7 +3,7 @@ from copy import deepcopy
 from functools import lru_cache
 from pathlib import Path
 
-from app.common.exception.base import ParamsError
+from app.common.exception import ParamError
 
 
 DATA_FILE = (
@@ -31,7 +31,7 @@ class RegionService:
                 "address_detail": None,
             }
         if not isinstance(address, dict):
-            raise ParamsError(message="地址必须为地区对象")
+            raise ParamError(message="地址必须为地区对象")
 
         province_code = RegionService._normalize_code(
             address.get("provinceCode"), "省"
@@ -47,7 +47,7 @@ class RegionService:
         if any((province_code, city_code, district_code)) and not all(
             (province_code, city_code, district_code)
         ):
-            raise ParamsError(message="地址需完整选择省、市、区")
+            raise ParamError(message="地址需完整选择省、市、区")
 
         if not province_code:
             return RegionService.normalize_address(None)
@@ -58,11 +58,11 @@ class RegionService:
         district = catalog["district_index"].get(district_code)
 
         if not province or not city or not district:
-            raise ParamsError(message="地址所选行政区不存在")
+            raise ParamError(message="地址所选行政区不存在")
         if city["provinceCode"] != province_code:
-            raise ParamsError(message="地址所选行政区层级不匹配")
+            raise ParamError(message="地址所选行政区层级不匹配")
         if district["provinceCode"] != province_code or district["cityCode"] != city_code:
-            raise ParamsError(message="地址所选行政区层级不匹配")
+            raise ParamError(message="地址所选行政区层级不匹配")
 
         return {
             "address_province_code": province["code"],
@@ -79,7 +79,7 @@ class RegionService:
         if value in (None, ""):
             return None
         if not isinstance(value, str):
-            raise ParamsError(message=f"{field_name}编码必须为字符串")
+            raise ParamError(message=f"{field_name}编码必须为字符串")
         normalized = value.strip()
         if not normalized:
             return None

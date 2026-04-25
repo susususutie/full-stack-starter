@@ -1,6 +1,6 @@
 from flask_sqlalchemy import SQLAlchemy
 
-from app.common.exception.base import DatabaseCommitError
+from app.common.exception import DatabaseCommitError
 
 
 db = SQLAlchemy()
