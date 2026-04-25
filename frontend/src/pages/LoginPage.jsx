@@ -28,8 +28,15 @@ export default function LoginPage() {
   }
 
   return (
-    <Flex className="login-page" align="center" justify="center">
-      <Card className="login-card" style={{ width: 400 }}>
+    <Flex
+      align="center"
+      justify="center"
+      style={{
+        minHeight: '100vh',
+        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'
+      }}
+    >
+      <Card style={{ width: 400, borderRadius: 12, boxShadow: '0 8px 32px rgba(0,0,0,0.15)' }}>
         <Flex vertical align="center" gap={16}>
           <Title level={3}>数据中心管理</Title>
           <Text type="secondary">请登录以继续</Text>

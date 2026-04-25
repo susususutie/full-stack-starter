@@ -21,17 +21,22 @@ export default defineConfig(({ mode }) => ({
     port: 3000,
     strictPort: true,
     proxy: {
-      '/data_center': {
+      '/api/data_center': {
         target: getProxyTarget(mode),
         changeOrigin: true,
         secure: false
       },
-      '/auth': {
+      '/api/auth': {
         target: getProxyTarget(mode),
         changeOrigin: true,
         secure: false
       },
-      '/user': {
+      '/api/user': {
+        target: getProxyTarget(mode),
+        changeOrigin: true,
+        secure: false
+      },
+      '/api/health': {
         target: getProxyTarget(mode),
         changeOrigin: true,
         secure: false

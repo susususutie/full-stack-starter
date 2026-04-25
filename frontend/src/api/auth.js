@@ -1,38 +1,17 @@
-const SUCCESS_CODE = 100000;
-
-async function request(path, options = {}) {
-  const response = await fetch(path, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers || {}),
-    },
-    ...options,
-  });
-
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok || payload.code !== SUCCESS_CODE) {
-    throw new Error(payload.message || `请求失败: ${response.status}`);
-  }
-  return payload.result;
-}
+import request from './request';
 
 export function login(data) {
-  return request('/auth/login', {
-    method: 'POST',
-    body: JSON.stringify(data),
-  });
+  return request.post('/auth/login', data);
 }
 
 export function register(data) {
-  return request('/auth/register', {
-    method: 'POST',
-    body: JSON.stringify(data),
-  });
+  return request.post('/auth/register', data);
 }
 
 export function refreshToken(refreshToken) {
-  return request('/auth/refresh', {
-    method: 'POST',
-    body: JSON.stringify({ refresh_token: refreshToken }),
-  });
+  return request.post('/auth/refresh', { refresh_token: refreshToken });
+}
+
+export function changePassword(data) {
+  return request.post('/auth/change-password', data);
 }

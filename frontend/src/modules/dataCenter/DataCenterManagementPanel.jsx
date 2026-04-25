@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   App as AntdApp,
-  Badge,
   Button,
   Cascader,
   Card,
@@ -19,47 +18,19 @@ import {
   Typography
 } from 'antd';
 import {
-  ApiOutlined,
-  CloudServerOutlined,
   DeleteOutlined,
   EditOutlined,
   PlusOutlined,
   ReloadOutlined,
-  SearchOutlined,
-  LogoutOutlined
+  SearchOutlined
 } from '@ant-design/icons';
-import {
-  createDataCenter,
-  deleteDataCenter,
-  getDataCenters,
-  getDeleteInfo,
-  getRegionOptions,
-  updateDataCenter
-} from '../api/dataCenters';
+import { dataCenterApi } from '../../api/dataCenter';
 import {
   DATA_CENTER_COLOR_OPTIONS,
   DEFAULT_DATA_CENTER_COLOR
-} from '../constants/dataCenterColors';
-import { useAuth } from '../contexts/AuthContext';
+} from '../../constants/dataCenterColors';
 
-const { Text, Title } = Typography;
-
-function getBackendPort() {
-  try {
-    return (
-      new URL(import.meta.env.VITE_PROXY_TARGET || 'http://127.0.0.1:5000')
-        .port || '80'
-    );
-  } catch {
-    return '5000';
-  }
-}
-
-const backendPort = getBackendPort();
-
-function formatBackendPort(value) {
-  return `:${value}`;
-}
+const { Text } = Typography;
 
 function normalizeAddress(values) {
   const codes = values.addressCodes || [];
@@ -100,9 +71,8 @@ function formatAddress(address) {
   return region;
 }
 
-export default function MainPage() {
+export default function DataCenterManagementPanel() {
   const { message } = AntdApp.useApp();
-  const { user, logout } = useAuth();
   const [form] = Form.useForm();
   const [queryForm] = Form.useForm();
   const [rows, setRows] = useState([]);
@@ -123,7 +93,7 @@ export default function MainPage() {
   async function loadData(nextQuery = query) {
     setLoading(true);
     try {
-      const result = await getDataCenters(nextQuery);
+      const result = await dataCenterApi.list(nextQuery);
       const items = (result.items || []).map(item => ({
         ...item,
         color: item.color || DEFAULT_DATA_CENTER_COLOR
@@ -149,7 +119,7 @@ export default function MainPage() {
     async function loadRegions() {
       setRegionLoading(true);
       try {
-        const result = await getRegionOptions();
+        const result = await dataCenterApi.getRegions();
         setRegionOptions(result.items || []);
       } catch (error) {
         message.error(error.message);
@@ -192,10 +162,10 @@ export default function MainPage() {
     setSaving(true);
     try {
       if (editingRecord) {
-        await updateDataCenter(editingRecord.id, data);
+        await dataCenterApi.update(editingRecord.id, data);
         message.success('数据中心已更新');
       } else {
-        await createDataCenter(data);
+        await dataCenterApi.create(data);
         message.success('数据中心已创建');
       }
       setDrawerOpen(false);
@@ -209,7 +179,7 @@ export default function MainPage() {
 
   async function handleDelete(record) {
     try {
-      const info = await getDeleteInfo(record.id);
+      const info = await dataCenterApi.getDeleteInfo(record.id);
       if (!info.can_delete) {
         message.warning(info.reason || '当前数据中心不可删除');
         return;
@@ -221,7 +191,7 @@ export default function MainPage() {
         okButtonProps: { danger: true },
         cancelText: '取消',
         onOk: async () => {
-          await deleteDataCenter(record.id);
+          await dataCenterApi.delete(record.id);
           message.success('数据中心已删除');
           await loadData(query);
         }
@@ -231,17 +201,6 @@ export default function MainPage() {
     }
   }
 
-  function handleLogoutClick() {
-    Modal.confirm({
-      title: '确定退出登录？',
-      okText: '确定',
-      cancelText: '取消',
-      onOk: () => {
-        logout();
-      }
-    });
-  }
-
   const columns = [
     {
       title: '名称',
@@ -249,7 +208,7 @@ export default function MainPage() {
       key: 'name',
       render: (name, record) => (
         <Space size={8}>
-          <span className="center-name">{name}</span>
+          <span style={{ fontWeight: 700, color: '#17312e' }}>{name}</span>
           {record.is_default ? <Tag color="green">默认</Tag> : null}
         </Space>
       )
@@ -314,34 +273,8 @@ export default function MainPage() {
   ];
 
   return (
-    <main className="app-shell">
-      <section className="hero-band">
-        <div className="hero-copy">
-          <Badge status="processing" text="AIDRX Full-Stack Mini" />
-          <Title>数据中心管理</Title>
-          <Text>
-            轻量版前后端分离样例。保留 AIDRX 前端技术栈，聚焦数据中心的查询、新建、编辑和删除。
-          </Text>
-        </div>
-        <div className="hero-panel" aria-label="服务状态">
-          <div className="panel-grid">
-            <CloudServerOutlined />
-            <div>
-              <Text type="secondary">当前用户</Text>
-              <strong>{user?.username || '未知'}</strong>
-            </div>
-          </div>
-          <div className="panel-grid">
-            <ApiOutlined />
-            <div>
-              <Text type="secondary">后端接口</Text>
-              <strong>/data_center</strong>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="metric-row">
+    <>
+      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 18 }}>
         <Card>
           <Statistic title="数据中心总数" value={pageInfo.total} />
         </Card>
@@ -350,20 +283,14 @@ export default function MainPage() {
         </Card>
         <Card>
           <Statistic
-            title="后端端口"
-            value={backendPort}
-            formatter={formatBackendPort}
+            title="默认数据中心"
+            value={defaultCenter?.name || '未设置'}
           />
-        </Card>
-        <Card>
-          <Button icon={<LogoutOutlined />} onClick={handleLogoutClick}>
-            退出
-          </Button>
         </Card>
       </section>
 
-      <section className="content-section">
-        <Flex className="toolbar" align="center" justify="space-between" gap={16}>
+      <section style={{ padding: 20, background: '#fff', borderRadius: 8, border: '1px solid #e8e8e8' }}>
+        <Flex align="center" justify="space-between" gap={16} style={{ marginBottom: 18 }}>
           <Form
             form={queryForm}
             layout="inline"
@@ -489,6 +416,6 @@ export default function MainPage() {
           </Form.Item>
         </Form>
       </Drawer>
-    </main>
+    </>
   );
 }

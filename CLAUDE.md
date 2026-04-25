@@ -4,44 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目概述
 
-Flask + React 全栈项目，后端为数据中心管理 Lite 版 API，前端使用 React + Ant Design。
-
-## 开发命令
-
-### 同时启动前后端
-```bash
-make dev
-```
-
-### 单独启动后端
-```bash
-cd backend && FLASK_CONFIG=develop uv run python manage.py run
-```
-
-### 单独启动前端
-```bash
-cd frontend && pnpm dev
-```
-
-### 前端构建
-```bash
-make build-frontend
-```
-
-### 后端测试
-```bash
-cd backend && uv run pytest                    # 运行所有测试
-cd backend && uv run pytest tests/unit/services/test_center_service.py::test_func_name  # 运行单个测试
-```
-
-### 前端依赖安装
-```bash
-cd frontend && pnpm install
-```
+Flask + React 全栈项目，后端为数据中心管理 Lite 版 API，前端使用 React + Ant Design。详细信息见 @README.md
 
 ## 技术栈
 
-- **后端**: Flask + flask-restx + Flask-SQLAlchemy + SQLite
+**后端**: Flask + flask-restx + Flask-SQLAlchemy + SQLite
 - **前端**: React 18 + Vite + Ant Design 5 + ahooks + react-router-dom
 - **Python 包管理**: uv
 - **前端包管理**: pnpm
@@ -49,6 +16,7 @@ cd frontend && pnpm install
 ## 架构
 
 ### 后端结构
+
 ```
 backend/app/
 ├── apis/           # REST API 端点（flask-restx）
@@ -62,6 +30,7 @@ backend/app/
 ```
 
 ### 前端结构
+
 ```
 frontend/src/
 ├── api/           # API 请求（与后端 apis 对应）
@@ -70,6 +39,7 @@ frontend/src/
 ```
 
 ### API 设计模式
+
 - 使用 flask-restx，所有 API 文档在 `/swagger`
 - `@require_auth()` 装饰器用于鉴权
 - Service 层处理业务逻辑，Model 层处理数据
@@ -79,6 +49,7 @@ frontend/src/
 - 所有操作记录审计日志（`AuditLog` 模型）
 
 ### 数据中心 API 端点
+
 - `GET /api/data_center` - 分页查询
 - `POST /api/data_center` - 创建
 - `GET /api/data_center/<id>` - 详情
@@ -88,6 +59,7 @@ frontend/src/
 - `GET /api/data_center/<id>/delete_info` - 删除前检查
 
 ### 配置
+
 - `FLASK_CONFIG=develop|testing|production` 控制配置环境
 - `backend/config/setting.py` 定义各环境配置
 - 默认使用 `develop.db` SQLite 数据库
