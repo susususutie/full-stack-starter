@@ -1,6 +1,6 @@
-from flask_restx import Namespace, fields, reqparse
+from flask_restx import Namespace, fields
 
-from app.common.validator import positive_int
+from app.common.pagination import pagination_parser
 
 
 # 第 1 步：定义 Namespace（带路径）
@@ -88,7 +88,5 @@ delete_info_res_model = ns.model(
 )
 
 # 第 3 步：定义请求参数
-center_page_req_args = reqparse.RequestParser()
-center_page_req_args.add_argument("page", type=positive_int, default=1, location="args")
-center_page_req_args.add_argument("per_page", type=positive_int, default=10, location="args")
+center_page_req_args = pagination_parser.copy()
 center_page_req_args.add_argument("name", type=str, required=False, location="args")

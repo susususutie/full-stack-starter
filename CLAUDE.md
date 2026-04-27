@@ -1,39 +1,26 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 ## 项目概述
 
-Flask + React 全栈项目，后端为数据中心管理 Lite 版 API，前端使用 React + Ant Design。
+Flask + React 全栈项目，后端为通用 B 端灾备管控 Lite 版 API，前端使用 React + Ant Design。
 
 ## 技术栈
 
-**后端**: Flask + flask-restx + Flask-SQLAlchemy + SQLite
+- **后端**: Flask + flask-restx + marshmallow + Flask-SQLAlchemy + SQLite
 - **前端**: React 18 + Vite + Ant Design 5 + ahooks + react-router-dom
 - **Python 包管理**: uv
 - **前端包管理**: pnpm
 
+## 编码偏好
+
+- 优先使用官方推荐的模式
+- 然后参考通用的社区实现
+- 最后遵循项目风格
+
 ## 开发命令
 
-### 同时启动前后端
-```bash
-make dev
-```
-
-### 单独启动后端
-```bash
-cd backend && FLASK_CONFIG=develop uv run python manage.py run
-```
-
-### 单独启动前端
-```bash
-cd frontend && pnpm dev
-```
-
-### 前端构建
-```bash
-make build-frontend
-```
+- **启动后端** `cd backend && FLASK_CONFIG=develop uv run python manage.py run`
+- **启动前端** `cd frontend && pnpm dev`
 
 ## 架构
 
