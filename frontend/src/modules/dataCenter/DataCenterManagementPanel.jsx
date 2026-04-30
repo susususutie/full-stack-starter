@@ -82,11 +82,11 @@ export default function DataCenterManagementPanel() {
   const [editingRecord, setEditingRecord] = useState(null);
   const [regionOptions, setRegionOptions] = useState([]);
   const [regionLoading, setRegionLoading] = useState(false);
-  const [query, setQuery] = useState({ page: 1, per_page: 10, name: '' });
-  const [pageInfo, setPageInfo] = useState({ total: 0, page: 1, per_page: 10 });
+  const [query, setQuery] = useState({ page: 1, perPage: 10, name: '' });
+  const [pageInfo, setPageInfo] = useState({ total: 0, page: 1, perPage: 10 });
 
   const defaultCenter = useMemo(
-    () => rows.find(item => item.is_default),
+    () => rows.find(item => item.isDefault),
     [rows]
   );
 
@@ -102,7 +102,7 @@ export default function DataCenterManagementPanel() {
       setPageInfo({
         total: result.total || 0,
         page: result.page || nextQuery.page,
-        per_page: result.per_page || nextQuery.per_page
+        perPage: result.perPage || nextQuery.perPage
       });
     } catch (error) {
       message.error(error.message);
@@ -209,7 +209,7 @@ export default function DataCenterManagementPanel() {
       render: (name, record) => (
         <Space size={8}>
           <span style={{ fontWeight: 700, color: '#17312e' }}>{name}</span>
-          {record.is_default ? <Tag color="green">默认</Tag> : null}
+          {record.isDefault ? <Tag color="green">默认</Tag> : null}
         </Space>
       )
     },
@@ -262,7 +262,7 @@ export default function DataCenterManagementPanel() {
             type="text"
             danger
             icon={<DeleteOutlined />}
-            disabled={record.is_default}
+            disabled={record.isDefault}
             onClick={() => handleDelete(record)}
           >
             删除
@@ -333,10 +333,10 @@ export default function DataCenterManagementPanel() {
           locale={{ emptyText: <Empty description="暂无数据中心" /> }}
           pagination={{
             current: pageInfo.page,
-            pageSize: pageInfo.per_page,
+            pageSize: pageInfo.perPage,
             total: pageInfo.total,
             showSizeChanger: true,
-            onChange: (page, per_page) => setQuery({ ...query, page, per_page })
+            onChange: (page, perPage) => setQuery({ ...query, page, perPage })
           }}
         />
       </section>

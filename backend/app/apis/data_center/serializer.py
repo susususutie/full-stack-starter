@@ -7,7 +7,7 @@ from app.common.pagination import pagination_parser
 ns = Namespace("data_center", description="数据中心管理", path="/data_center")
 
 # 第 2 步：定义请求/响应模型
-address_model = ns.model(
+data_center_address_model = ns.model(
     "DataCenterAddress",
     {
         "provinceCode": fields.String(required=True, description="省编码"),
@@ -29,46 +29,50 @@ region_option_model = ns.model(
     },
 )
 
-center_create_req_model = ns.model(
+data_center_create_req_model = ns.model(
     "CreateDataCenterRequest",
     {
         "name": fields.String(required=True, description="数据中心名称"),
         "description": fields.String(required=False, description="描述"),
-        "address": fields.Nested(address_model, required=False, description="地址"),
+        "address": fields.Nested(
+            data_center_address_model, required=False, description="地址"
+        ),
         "color": fields.String(required=False, description="颜色"),
     },
 )
 
-center_update_req_model = ns.model(
+data_center_update_req_model = ns.model(
     "UpdateDataCenterRequest",
     {
         "name": fields.String(required=False, description="数据中心名称"),
         "description": fields.String(required=False, description="描述"),
-        "address": fields.Nested(address_model, required=False, description="地址"),
+        "address": fields.Nested(
+            data_center_address_model, required=False, description="地址"
+        ),
         "is_default": fields.Boolean(required=False, description="是否默认数据中心"),
         "color": fields.String(required=False, description="颜色"),
     },
 )
 
-center_res_model = ns.model(
+data_center_res_model = ns.model(
     "DataCenterResponse",
     {
         "id": fields.Integer(description="数据中心ID"),
         "name": fields.String(description="数据中心名称"),
         "description": fields.String(description="描述"),
-        "address": fields.Nested(address_model, description="地址"),
-        "is_default": fields.Boolean(description="是否默认数据中心"),
+        "address": fields.Nested(data_center_address_model, description="地址"),
+        "isDefault": fields.Boolean(description="是否默认数据中心"),
         "color": fields.String(description="颜色"),
     },
 )
 
-center_page_res_model = ns.model(
+data_center_page_res_model = ns.model(
     "DataCenterPageResponse",
     {
-        "items": fields.List(fields.Nested(center_res_model)),
+        "items": fields.List(fields.Nested(data_center_res_model)),
         "total": fields.Integer(description="总数"),
         "page": fields.Integer(description="页码"),
-        "per_page": fields.Integer(description="每页数量"),
+        "perPage": fields.Integer(description="每页数量"),
     },
 )
 

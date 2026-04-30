@@ -62,13 +62,11 @@ def _ensure_default_data_centers():
         {
             "name": "开发中心",
             "description": "开发测试环境数据中心",
-            "address": "",
             "color": DEFAULT_DATA_CENTER_COLOR,
         },
         {
             "name": "生产中心",
             "description": "生产环境数据中心",
-            "address": "",
             "color": DEFAULT_DATA_CENTER_COLOR,
         },
     ]

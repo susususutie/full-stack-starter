@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: http://127.0.0.1:5000/api/data_center?page=1&per_page=10&name=
+  url: http://127.0.0.1:5000/api/data_center?page=1&perPage=10&name
   params:
     - name: page
       value: "1"

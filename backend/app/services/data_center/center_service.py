@@ -48,7 +48,7 @@ class CenterService:
             ],
             "total": pagination.total,
             "page": page,
-            "per_page": per_page,
+            "perPage": per_page,
         }
 
     @staticmethod
@@ -141,7 +141,7 @@ class CenterService:
             "name": center.name,
             "description": center.description,
             "address": CenterService._serialize_address(center),
-            "is_default": center.is_default,
+            "isDefault": center.is_default,
             "color": center.color,
         }
 

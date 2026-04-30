@@ -2,13 +2,13 @@ from flask import request
 from flask_restx import Resource
 
 from .serializer import (
-    center_create_req_model,
     center_page_req_args,
-    center_page_res_model,
-    region_options_res_model,
-    center_res_model,
-    center_update_req_model,
+    data_center_create_req_model,
+    data_center_page_res_model,
+    data_center_res_model,
+    data_center_update_req_model,
     delete_info_res_model,
+    region_options_res_model,
     ns,
 )
 from app.common.response import SuccessResponse
@@ -19,14 +19,14 @@ from app.services.data_center.center_service import CenterService
 @ns.route("")
 class DataCenters(Resource):
     @ns.expect(center_page_req_args)
-    @ns.response(200, "成功", center_page_res_model)
+    @ns.response(200, "成功", data_center_page_res_model)
     def get(self):
         args = center_page_req_args.parse_args(request)
         result = CenterService.get_center_page(args)
         return SuccessResponse(result=result)
 
-    @ns.expect(center_create_req_model, validate=True)
-    @ns.response(200, "成功", center_res_model)
+    @ns.expect(data_center_create_req_model, validate=True)
+    @ns.response(200, "成功", data_center_res_model)
     def post(self):
         result = CenterService.create_center(ns.payload or {})
         return SuccessResponse(result=result)
@@ -42,13 +42,13 @@ class DataCenterRegions(Resource):
 
 @ns.route("/<int:center_id>")
 class DataCenterDetail(Resource):
-    @ns.response(200, "成功", center_res_model)
+    @ns.response(200, "成功", data_center_res_model)
     def get(self, center_id):
         result = CenterService.get_center_detail(center_id)
         return SuccessResponse(result=result)
 
-    @ns.expect(center_update_req_model, validate=True)
-    @ns.response(200, "成功", center_res_model)
+    @ns.expect(data_center_update_req_model, validate=True)
+    @ns.response(200, "成功", data_center_res_model)
     def put(self, center_id):
         result = CenterService.update_center(center_id, ns.payload or {})
         return SuccessResponse(result=result)

@@ -23,7 +23,7 @@ def test_create_center_success(app):
 
     assert result["id"] is not None
     assert result["name"] == "生产中心"
-    assert result["is_default"] is False
+    assert result["isDefault"] is False
     assert result["color"] == DEFAULT_DATA_CENTER_COLOR
     assert result["address"] == {
         "provinceCode": "310000",
@@ -49,7 +49,7 @@ def test_get_center_page_success(app):
     CenterService.create_center({"name": "灾备中心"})
 
     result = CenterService.get_center_page(
-        {"page": 1, "per_page": 10, "name": "生产"}
+        {"page": 1, "perPage": 10, "name": "生产"}
     )
 
     assert result["total"] == 1
@@ -140,7 +140,7 @@ def test_deleted_center_not_returned_in_page(app):
     created = CenterService.create_center({"name": "生产中心"})
     CenterService.delete_center(created["id"])
 
-    result = CenterService.get_center_page({"page": 1, "per_page": 10})
+    result = CenterService.get_center_page({"page": 1, "perPage": 10})
 
     assert result["total"] == 0
     assert result["items"] == []

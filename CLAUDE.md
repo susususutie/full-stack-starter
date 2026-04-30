@@ -19,7 +19,7 @@ Flask + React 全栈项目，后端为通用 B 端灾备管控 Lite 版 API，�
 
 ## 开发命令
 
-- **启动后端** `cd backend && FLASK_CONFIG=develop uv run python manage.py run`
+- **启动后端** `cd backend && uv run flask run`
 - **启动前端** `cd frontend && pnpm dev`
 
 ## 架构

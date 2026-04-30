@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import BigInteger, Integer
 
@@ -16,7 +16,6 @@ class DataCenter(db.Model):
     )
     name = db.Column(db.String(64), nullable=False, index=True)
     description = db.Column(db.String(255))
-    address = db.Column(db.String(255))
     address_province_code = db.Column(db.String(16))
     address_province = db.Column(db.String(32))
     address_city_code = db.Column(db.String(16))
@@ -29,11 +28,11 @@ class DataCenter(db.Model):
         db.String(20), default=DEFAULT_DATA_CENTER_COLOR, nullable=False
     )
     is_deleted = db.Column(db.Boolean, default=False, nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC), nullable=False)
     updated_at = db.Column(
         db.DateTime,
-        default=datetime.utcnow,
-        onupdate=datetime.utcnow,
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
         nullable=False,
     )
 

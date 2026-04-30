@@ -42,7 +42,7 @@ def test_create_center_route_returns_success_response(client):
             "districtCode": "310115",
             "districtName": "浦东新区",
         },
-        "is_default": False,
+        "isDefault": False,
     }
     with patch(
         "app.apis.data_center.view.CenterService.create_center",
@@ -106,7 +106,7 @@ def test_page_route_passes_query_args_to_service(client):
     mocked.assert_called_once()
     args = mocked.call_args.args[0]
     assert args["page"] == 2
-    assert args["per_page"] == 5
+    assert args["perPage"] == 5
     assert args["name"] == "生产"
 
 
@@ -116,7 +116,7 @@ def test_detail_route_returns_success_response(client):
         "name": "生产中心",
         "description": None,
         "address": None,
-        "is_default": False,
+        "isDefault": False,
     }
     with patch(
         "app.apis.data_center.view.CenterService.get_center_detail",
@@ -143,6 +143,61 @@ def test_region_options_route_returns_success_response(client):
         "result": {"items": expected},
     }
     mocked.assert_called_once_with()
+
+
+def test_update_center_route_returns_success_response(client):
+    expected = {
+        "id": 1,
+        "name": "更新后的名称",
+        "description": "更新后的描述",
+        "address": None,
+        "isDefault": True,
+    }
+    with patch(
+        "app.apis.data_center.view.CenterService.update_center",
+        return_value=expected,
+    ) as mocked:
+        response = client.put(
+            "/data_center/1",
+            json={
+                "name": "更新后的名称",
+                "description": "更新后的描述",
+                "is_default": True,
+            },
+            headers=_auth_headers(client),
+        )
+
+    assert response.status_code == 200
+    assert response.json == {
+        "code": 100000,
+        "message": "成功",
+        "result": expected,
+    }
+    mocked.assert_called_once_with(
+        1,
+        {
+            "name": "更新后的名称",
+            "description": "更新后的描述",
+            "is_default": True,
+        },
+    )
+
+
+def test_delete_center_route_returns_success_response(client):
+    expected = {"id": 1, "deleted": True}
+    with patch(
+        "app.apis.data_center.view.CenterService.delete_center",
+        return_value=expected,
+    ) as mocked:
+        response = client.delete("/data_center/1", headers=_auth_headers(client))
+
+    assert response.status_code == 200
+    assert response.json == {
+        "code": 100000,
+        "message": "成功",
+        "result": expected,
+    }
+    mocked.assert_called_once_with(1)
 
 
 def test_develop_app_auto_creates_tables(tmp_path, monkeypatch):
