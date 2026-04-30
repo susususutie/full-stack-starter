@@ -15,6 +15,7 @@ dist
 
 # Secrets
 .env*
+.env
 
 
 Thumbs.db
