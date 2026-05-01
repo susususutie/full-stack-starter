@@ -36,3 +36,9 @@ pagination_parser.add_argument(
     default=10,
     location="args"
 )
+pagination_parser.add_argument(
+    "perPage",
+    type=_validate_per_page,
+    required=False,
+    location="args"
+)

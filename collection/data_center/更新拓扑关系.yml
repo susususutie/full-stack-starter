@@ -1,0 +1,18 @@
+info:
+  name: 更新拓扑关系
+  type: http
+  seq: 104
+
+http:
+  method: PUT
+  url: http://127.0.0.1:5000/api/data_center/topology/relations/1
+  body:
+    type: json
+    json: '{"description": "实时同步备份"}'
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

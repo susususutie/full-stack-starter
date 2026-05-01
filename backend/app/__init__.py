@@ -8,6 +8,7 @@ from app.common.constant import DEFAULT_DATA_CENTER_COLOR
 from app.common.exception import BaseAPIException
 from app.extensions.db import db
 from app.models.data_center import DataCenter
+from app.models.user import User, UserRole
 
 
 def create_app(config_name=None):
@@ -20,8 +21,9 @@ def create_app(config_name=None):
 
     db.init_app(app)
 
-    from .apis import bp, register_namespaces
-    register_namespaces()
+    from .apis import create_api_blueprint
+
+    bp = create_api_blueprint()
     app.register_blueprint(bp, url_prefix="/api")
 
     register_error_handlers(app)
@@ -54,6 +56,7 @@ def ensure_database(app):
             db.create_all()
             _ensure_data_center_columns()
             _ensure_default_data_centers()
+            _ensure_default_user()
 
 
 def _ensure_default_data_centers():
@@ -82,6 +85,45 @@ def _ensure_default_data_centers():
             db.session.commit()
         except Exception:
             db.session.rollback()
+
+
+def _ensure_default_user():
+    """确保开发环境默认用户存在"""
+    defaults = [
+        {
+            "username": "admin",
+            "email": "admin@example.com",
+            "role": UserRole.ADMIN,
+            "password": "admin123456",
+        },
+        {
+            "username": "user_a",
+            "email": "user_a@example.com",
+            "role": UserRole.USER,
+            "password": "user123456",
+        },
+        {
+            "username": "user_b",
+            "email": "user_b@example.com",
+            "role": UserRole.USER,
+            "password": "user123456",
+        },
+    ]
+    for data in defaults:
+        existing = User.query.filter_by(username=data["username"]).first()
+        if existing:
+            continue
+        user = User(
+            username=data["username"],
+            email=data["email"],
+            role=data["role"],
+        )
+        user.set_password(data["password"])
+        db.session.add(user)
+    try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
 
 
 def _ensure_data_center_columns():

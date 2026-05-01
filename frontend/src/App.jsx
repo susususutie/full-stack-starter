@@ -4,6 +4,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import DataCenterPage from './pages/DataCenterPage';
+import DataCenterTopologyPage from './pages/DataCenterTopologyPage';
 
 function AppRoutes() {
   return (
@@ -18,10 +19,18 @@ function AppRoutes() {
         }
       />
       <Route
-        path="/data-center"
+        path="/data-center-list"
         element={
           <ProtectedRoute>
             <DataCenterPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/data-center-topology"
+        element={
+          <ProtectedRoute>
+            <DataCenterTopologyPage />
           </ProtectedRoute>
         }
       />

@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Card, Row, Space, Typography } from 'antd';
 import {
   CloudServerOutlined,
+  CloudOutlined,
   AppstoreOutlined,
   GlobalOutlined,
   AlertOutlined
@@ -13,6 +14,7 @@ const { Title, Text } = Typography;
 
 const ICON_MAP = {
   CloudServerOutlined,
+  CloudOutlined,
   AppstoreOutlined,
   GlobalOutlined,
   AlertOutlined
@@ -30,7 +32,7 @@ export default function DashboardPage() {
         </div>
         <Row gutter={[16, 16]}>
           {MENU_ITEMS.map(item => {
-            const Icon = ICON_MAP[item.icon];
+            const Icon = ICON_MAP[item.icon] || AppstoreOutlined;
             return (
               <Card
                 key={item.key}

@@ -3,7 +3,7 @@ import DataCenterManagementPanel from '../modules/dataCenter/DataCenterManagemen
 
 export default function DataCenterPage() {
   return (
-    <Layout activeMenu="data-center">
+    <Layout activeMenu="data-center-list">
       <DataCenterManagementPanel />
     </Layout>
   );

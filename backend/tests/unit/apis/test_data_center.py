@@ -22,7 +22,7 @@ def _auth_headers(client):
     db.session.commit()
 
     response = client.post(
-        "/auth/login",
+        "/api/auth/login",
         json={"username": "api_tester", "password": "admin123456"},
     )
     token = response.json["result"]["access_token"]
@@ -49,7 +49,7 @@ def test_create_center_route_returns_success_response(client):
         return_value=expected,
     ) as mocked:
         response = client.post(
-            "/data_center",
+            "/api/data_center",
             json={
                 "name": "生产中心",
                 "description": "主生产数据中心",
@@ -93,7 +93,7 @@ def test_page_route_passes_query_args_to_service(client):
         return_value=expected,
     ) as mocked:
         response = client.get(
-            "/data_center?page=2&per_page=5&name=生产",
+            "/api/data_center?page=2&per_page=5&name=生产",
             headers=_auth_headers(client),
         )
 
@@ -122,7 +122,7 @@ def test_detail_route_returns_success_response(client):
         "app.apis.data_center.view.CenterService.get_center_detail",
         return_value=expected,
     ):
-        response = client.get("/data_center/1", headers=_auth_headers(client))
+        response = client.get("/api/data_center/1", headers=_auth_headers(client))
 
     assert response.status_code == 200
     assert response.json["result"] == expected
@@ -134,7 +134,7 @@ def test_region_options_route_returns_success_response(client):
         "app.apis.data_center.view.CenterService.get_region_options",
         return_value=expected,
     ) as mocked:
-        response = client.get("/data_center/regions", headers=_auth_headers(client))
+        response = client.get("/api/data_center/regions", headers=_auth_headers(client))
 
     assert response.status_code == 200
     assert response.json == {
@@ -158,7 +158,7 @@ def test_update_center_route_returns_success_response(client):
         return_value=expected,
     ) as mocked:
         response = client.put(
-            "/data_center/1",
+            "/api/data_center/1",
             json={
                 "name": "更新后的名称",
                 "description": "更新后的描述",
@@ -189,7 +189,7 @@ def test_delete_center_route_returns_success_response(client):
         "app.apis.data_center.view.CenterService.delete_center",
         return_value=expected,
     ) as mocked:
-        response = client.delete("/data_center/1", headers=_auth_headers(client))
+        response = client.delete("/api/data_center/1", headers=_auth_headers(client))
 
     assert response.status_code == 200
     assert response.json == {

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import BigInteger, Integer
 
@@ -17,7 +17,9 @@ class AuditLog(db.Model):
     resource_type = db.Column(db.String(64), nullable=False)
     resource_id = db.Column(db.BigInteger, nullable=True)
     content = db.Column(db.String(255), nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    created_at = db.Column(
+        db.DateTime, default=lambda: datetime.now(UTC), nullable=False
+    )
 
     @classmethod
     def create(cls, data: dict):

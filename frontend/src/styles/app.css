@@ -15,3 +15,38 @@ body {
   min-height: 100vh;
   background: #f6f8f7;
 }
+
+.topology-page-tabs {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.topology-page-tabs .ant-tabs-content-holder {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.topology-page-tabs .ant-tabs-content {
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+}
+
+.topology-page-tabs .ant-tabs-tabpane {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.topology-page-tabs .ant-tabs-tabpane-active {
+  display: flex;
+  flex-direction: column;
+}

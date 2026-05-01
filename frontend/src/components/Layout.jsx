@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom';
-import { Badge, Dropdown, Flex } from 'antd';
+import { Badge, Dropdown, Flex, Menu } from 'antd';
 import {
   CloudServerOutlined,
+  CloudOutlined,
   AppstoreOutlined,
   GlobalOutlined,
   AlertOutlined,
@@ -9,10 +10,11 @@ import {
   SettingOutlined
 } from '@ant-design/icons';
 import { useAuth } from '../contexts/AuthContext';
-import { MENU_ITEMS } from '../constants/menuConfig';
+import { MENU_GROUPS, MENU_ITEMS } from '../constants/menuConfig';
 
 const ICON_MAP = {
   CloudServerOutlined,
+  CloudOutlined,
   AppstoreOutlined,
   GlobalOutlined,
   AlertOutlined
@@ -38,25 +40,6 @@ const sidebarHeaderStyle = {
   borderBottom: '1px solid #e8e8e8',
   flexShrink: 0
 };
-
-const menuStyle = {
-  flex: 1,
-  padding: '12px 8px',
-  overflowY: 'auto'
-};
-
-const menuItemStyle = (isActive, isReserved) => ({
-  display: 'flex',
-  alignItems: 'center',
-  gap: 10,
-  padding: '10px 12px',
-  borderRadius: 6,
-  cursor: isReserved ? 'not-allowed' : 'pointer',
-  color: isReserved ? '#bfbfbf' : isActive ? '#157f72' : '#595959',
-  background: isActive ? '#e6f4f1' : 'transparent',
-  marginBottom: 4,
-  transition: 'all 0.2s'
-});
 
 const mainStyle = {
   marginLeft: SIDEBAR_WIDTH,
@@ -105,9 +88,45 @@ function getAvatarText(name) {
   return name.charAt(0).toUpperCase();
 }
 
-export default function Layout({ children, activeMenu }) {
+// 将 MENU_GROUPS 转换为 antd Menu 的 items 格式
+function buildMenuItems(groups) {
+  return groups.map(group => ({
+    key: group.key,
+    type: 'group',
+    label: group.label,
+    children: group.children.map(item => {
+      const Icon = ICON_MAP[item.icon] || AppstoreOutlined;
+      return {
+        key: item.key,
+        icon: <Icon />,
+        label: item.isReserved ? (
+          <span>
+            {item.label}
+            <span
+              style={{
+                fontSize: 10,
+                padding: '1px 4px',
+                background: '#f5f5f5',
+                color: '#bfbfbf',
+                borderRadius: 2,
+                marginLeft: 6
+              }}
+            >
+              预留
+            </span>
+          </span>
+        ) : item.label,
+        disabled: item.isReserved,
+        path: item.path
+      };
+    })
+  }));
+}
+
+export default function Layout({ children, activeMenu, contentStyle: customContentStyle }) {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const menuItems = buildMenuItems(MENU_GROUPS);
 
   const userMenuItems = [
     { key: 'settings', label: '设置', icon: <SettingOutlined /> },
@@ -115,8 +134,13 @@ export default function Layout({ children, activeMenu }) {
     { key: 'logout', label: '退出登录', icon: <LogoutOutlined />, danger: true }
   ];
 
-  function handleMenuItemClick(item) {
-    if (!item.isReserved) {
+  const activeMenuItem = activeMenu
+    ? MENU_ITEMS.find(item => item.key === activeMenu)
+    : null;
+
+  function handleMenuClick({ key }) {
+    const item = MENU_ITEMS.find(i => i.key === key);
+    if (item && !item.isReserved) {
       navigate(item.path);
     }
   }
@@ -132,43 +156,21 @@ export default function Layout({ children, activeMenu }) {
             style={{ cursor: 'pointer' }}
           />
         </div>
-        <nav style={menuStyle}>
-          {MENU_ITEMS.map(item => {
-            const Icon = ICON_MAP[item.icon];
-            const isActive = activeMenu === item.key;
-            return (
-              <div
-                key={item.key}
-                style={menuItemStyle(isActive, item.isReserved)}
-                onClick={() => handleMenuItemClick(item)}
-              >
-                <Icon />
-                <span style={{ marginLeft: 10 }}>{item.label}</span>
-                {item.isReserved && (
-                  <span
-                    style={{
-                      fontSize: 10,
-                      padding: '1px 4px',
-                      background: '#f5f5f5',
-                      color: '#bfbfbf',
-                      borderRadius: 2,
-                      marginLeft: 6
-                    }}
-                  >
-                    预留
-                  </span>
-                )}
-              </div>
-            );
-          })}
-        </nav>
+        <Menu
+          mode="inline"
+          selectedKeys={[activeMenu]}
+          items={menuItems}
+          onClick={handleMenuClick}
+          style={{
+            border: 'none',
+            padding: '8px 0'
+          }}
+        />
       </aside>
       <div style={mainStyle}>
         <header style={headerStyle}>
           <span style={{ fontWeight: 500 }}>
-            {activeMenu
-              ? MENU_ITEMS.find(m => m.key === activeMenu)?.label
-              : '首页'}
+            {activeMenuItem?.label || '首页'}
           </span>
           <Dropdown
             menu={{ items: userMenuItems }}
@@ -183,7 +185,7 @@ export default function Layout({ children, activeMenu }) {
             </Flex>
           </Dropdown>
         </header>
-        <main style={contentStyle}>{children}</main>
+        <main style={{ ...contentStyle, ...customContentStyle }}>{children}</main>
       </div>
     </>
   );

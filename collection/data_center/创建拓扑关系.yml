@@ -1,0 +1,18 @@
+info:
+  name: 创建拓扑关系
+  type: http
+  seq: 103
+
+http:
+  method: POST
+  url: http://127.0.0.1:5000/api/data_center/topology/relations
+  body:
+    type: json
+    data: ""
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

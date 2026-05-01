@@ -58,6 +58,7 @@ frontend/src/
 - 成功响应码 `code: 100000`，通过 `result` 返回数据
 - 前端 API 命名导出 `xxxApi`，方法用 RESTful 风格（list/create/update/delete）
 - 响应格式：`{"code": 100000, "message": "...", "result": {...}}`
+- model 文件名要和表名保持一致
 
 ### 前端 API 封装规范
 
