@@ -1,3 +1,19 @@
+import {
+  CloudServerOutlined,
+  CloudOutlined,
+  AppstoreOutlined,
+  GlobalOutlined,
+  AlertOutlined
+} from '@ant-design/icons';
+
+export const ICON_MAP = {
+  CloudServerOutlined,
+  CloudOutlined,
+  AppstoreOutlined,
+  GlobalOutlined,
+  AlertOutlined
+};
+
 // 分组：一级菜单 + 自定义分组
 export const MENU_GROUPS = [
   {

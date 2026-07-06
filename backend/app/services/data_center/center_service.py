@@ -5,6 +5,8 @@ from app.models.audit_log import AuditLog
 from app.models.data_center import DataCenter
 from app.services.data_center.region_service import RegionService
 
+_RESOURCE_TYPE = "data_center"
+
 
 class CenterService:
     @staticmethod
@@ -18,11 +20,7 @@ class CenterService:
 
         center = DataCenter.create(clean_data)
         db_flush("创建数据中心失败")
-        CenterService._create_audit_log(
-            "create",
-            center.id,
-            f"创建数据中心: {center.name}",
-        )
+        AuditLog.log("create", _RESOURCE_TYPE, center.id, f"创建数据中心: {center.name}")
         db_commit()
         return CenterService._serialize_center(center)
 
@@ -69,11 +67,7 @@ class CenterService:
             CenterService._check_name_duplicate(new_name, exclude_id=center.id)
 
         center.update(clean_data)
-        CenterService._create_audit_log(
-            "update",
-            center.id,
-            f"更新数据中心: {center.name}",
-        )
+        AuditLog.log("update", _RESOURCE_TYPE, center.id, f"更新数据中心: {center.name}")
         db_commit()
         return CenterService._serialize_center(center)
 
@@ -105,11 +99,7 @@ class CenterService:
             raise OperationError(message="默认数据中心不能删除")
 
         center.soft_delete()
-        CenterService._create_audit_log(
-            "delete",
-            center.id,
-            f"删除数据中心: {center.name}",
-        )
+        AuditLog.log("delete", _RESOURCE_TYPE, center.id, f"删除数据中心: {center.name}")
         db_commit()
         return {}
 
@@ -200,13 +190,3 @@ class CenterService:
         return RegionService.normalize_address(address)
 
 
-    @staticmethod
-    def _create_audit_log(action_type: str, resource_id: int, content: str):
-        AuditLog.create(
-            {
-                "action_type": action_type,
-                "resource_type": "data_center",
-                "resource_id": resource_id,
-                "content": content,
-            }
-        )

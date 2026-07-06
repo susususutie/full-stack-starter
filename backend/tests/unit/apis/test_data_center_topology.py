@@ -1,6 +1,8 @@
 from importlib import import_module
 from unittest.mock import patch
 
+from app.common.exception import ParamError
+
 topology_api = import_module("app.apis.data_center.view")
 
 
@@ -82,9 +84,9 @@ def test_create_topology_relation_route_passes_payload_to_service(client):
 def test_missing_topology_relation_detail_returns_business_error(client):
     with patch.object(
         topology_api.TopologyService,
-        "get_relation_list",
-        return_value=[],
-    ):
+        "get_relation_detail",
+        side_effect=ParamError(message="拓扑关系不存在"),
+    ) as mocked:
         response = client.get("/api/data_center/topology/relations/999")
 
     assert response.status_code == 200
@@ -93,3 +95,4 @@ def test_missing_topology_relation_detail_returns_business_error(client):
         "message": "拓扑关系不存在",
         "result": {},
     }
+    mocked.assert_called_once_with(999)

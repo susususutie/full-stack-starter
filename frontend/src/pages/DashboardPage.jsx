@@ -1,24 +1,9 @@
 import { useNavigate } from 'react-router-dom';
 import { Card, Row, Space, Typography } from 'antd';
-import {
-  CloudServerOutlined,
-  CloudOutlined,
-  AppstoreOutlined,
-  GlobalOutlined,
-  AlertOutlined
-} from '@ant-design/icons';
-import { MENU_ITEMS } from '../constants/menuConfig';
+import { ICON_MAP, MENU_ITEMS } from '../constants/menuConfig';
 import Layout from '../components/Layout';
 
 const { Title, Text } = Typography;
-
-const ICON_MAP = {
-  CloudServerOutlined,
-  CloudOutlined,
-  AppstoreOutlined,
-  GlobalOutlined,
-  AlertOutlined
-};
 
 export default function DashboardPage() {
   const navigate = useNavigate();

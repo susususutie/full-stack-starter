@@ -1,24 +1,8 @@
 import { useNavigate } from 'react-router-dom';
 import { Badge, Dropdown, Flex, Menu } from 'antd';
-import {
-  CloudServerOutlined,
-  CloudOutlined,
-  AppstoreOutlined,
-  GlobalOutlined,
-  AlertOutlined,
-  LogoutOutlined,
-  SettingOutlined
-} from '@ant-design/icons';
+import { LogoutOutlined, SettingOutlined } from '@ant-design/icons';
 import { useAuth } from '../contexts/AuthContext';
-import { MENU_GROUPS, MENU_ITEMS } from '../constants/menuConfig';
-
-const ICON_MAP = {
-  CloudServerOutlined,
-  CloudOutlined,
-  AppstoreOutlined,
-  GlobalOutlined,
-  AlertOutlined
-};
+import { ICON_MAP, MENU_GROUPS, MENU_ITEMS } from '../constants/menuConfig';
 
 const SIDEBAR_WIDTH = 220;
 

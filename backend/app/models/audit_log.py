@@ -3,9 +3,10 @@ from datetime import UTC, datetime
 from sqlalchemy import BigInteger, Integer
 
 from app.extensions.db import db
+from app.models.base import BaseModel
 
 
-class AuditLog(db.Model):
+class AuditLog(BaseModel):
     __tablename__ = "audit_log"
 
     id = db.Column(
@@ -21,8 +22,14 @@ class AuditLog(db.Model):
         db.DateTime, default=lambda: datetime.now(UTC), nullable=False
     )
 
-    @classmethod
-    def create(cls, data: dict):
-        obj = cls(**data)
-        db.session.add(obj)
-        return obj
+    @staticmethod
+    def log(action_type: str, resource_type: str, resource_id: int, content: str):
+        AuditLog.create(
+            {
+                "action_type": action_type,
+                "resource_type": resource_type,
+                "resource_id": resource_id,
+                "content": content,
+            }
+        )
+

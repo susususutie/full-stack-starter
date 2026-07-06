@@ -1,10 +1,11 @@
 import { App as AntdApp, Button, Drawer, Form, Input, Select, Space } from 'antd';
 import { useEffect, useState } from 'react';
 import { dataCenterApi } from '../../../api/dataCenter';
+import useCenterOptions from '../../../hooks/useCenterOptions';
 
 export default function RelationDrawer({ open, editingRelation, onClose, onSuccess }) {
   const [form] = Form.useForm();
-  const [centerOptions, setCenterOptions] = useState([]);
+  const [centerOptions, loadCenterOptions] = useCenterOptions();
   const [saving, setSaving] = useState(false);
   const { message } = AntdApp.useApp();
 
@@ -21,21 +22,7 @@ export default function RelationDrawer({ open, editingRelation, onClose, onSucce
         form.resetFields();
       }
     }
-  }, [open, editingRelation]);
-
-  async function loadCenterOptions() {
-    try {
-      const result = await dataCenterApi.list({ page: 1, perPage: 100 });
-      setCenterOptions(
-        (result.items || []).map((item) => ({
-          value: item.id,
-          label: item.name
-        }))
-      );
-    } catch (error) {
-      console.error('加载数据中心选项失败', error);
-    }
-  }
+  }, [open, editingRelation, loadCenterOptions]);
 
   async function handleSubmit() {
     const values = await form.validateFields();

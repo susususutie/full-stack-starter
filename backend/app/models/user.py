@@ -1,9 +1,10 @@
-from datetime import datetime
+from datetime import UTC, datetime
 
 import bcrypt
 from sqlalchemy import BigInteger, Integer
 
 from app.extensions.db import db
+from app.models.base import BaseModel
 
 
 class UserRole:
@@ -11,7 +12,7 @@ class UserRole:
     USER = "user"
 
 
-class User(db.Model):
+class User(BaseModel):
     __tablename__ = "user"
 
     id = db.Column(
@@ -24,11 +25,11 @@ class User(db.Model):
     email = db.Column(db.String(128))
     role = db.Column(db.String(32), default=UserRole.USER, nullable=False)
     is_active = db.Column(db.Boolean, default=True, nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC), nullable=False)
     updated_at = db.Column(
         db.DateTime,
-        default=datetime.utcnow,
-        onupdate=datetime.utcnow,
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
         nullable=False,
     )
 
@@ -43,17 +44,6 @@ class User(db.Model):
             password.encode("utf-8"),
             self.password_hash.encode("utf-8"),
         )
-
-    @classmethod
-    def create(cls, data: dict):
-        obj = cls(**data)
-        db.session.add(obj)
-        return obj
-
-    def update(self, data: dict):
-        for key, value in data.items():
-            setattr(self, key, value)
-        return self
 
     def serialize(self) -> dict:
         return {

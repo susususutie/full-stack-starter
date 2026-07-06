@@ -16,7 +16,6 @@ from .serializer import (
     topology_relation_res_model,
     topology_relation_update_req_model,
 )
-from app.common.exception import ParamError
 from app.common.response import SuccessResponse
 from app.services.data_center.center_service import CenterService
 from app.services.data_center.topology_service import TopologyService
@@ -108,11 +107,8 @@ class TopologyRelationDetail(Resource):
     @ns.response(200, "成功", topology_relation_res_model)
     def get(self, relation_id):
         """获取拓扑关系详情"""
-        items = TopologyService.get_relation_list()
-        item = next((i for i in items if i["id"] == relation_id), None)
-        if not item:
-            raise ParamError(message="拓扑关系不存在")
-        return SuccessResponse(result=item)
+        result = TopologyService.get_relation_detail(relation_id)
+        return SuccessResponse(result=result)
 
     @ns.expect(topology_relation_update_req_model, validate=True)
     @ns.response(200, "成功", topology_relation_res_model)

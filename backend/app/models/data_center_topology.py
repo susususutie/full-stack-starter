@@ -3,9 +3,10 @@ from datetime import UTC, datetime
 from sqlalchemy import BigInteger, Integer
 
 from app.extensions.db import db
+from app.models.base import BaseModel
 
 
-class DataCenterTopology(db.Model):
+class DataCenterTopology(BaseModel):
     """数据中心拓扑关系模型"""
 
     __tablename__ = "data_center_topology"
@@ -63,17 +64,6 @@ class DataCenterTopology(db.Model):
             name="ck_topology_different_centers",
         ),
     )
-
-    @classmethod
-    def create(cls, data: dict):
-        obj = cls(**data)
-        db.session.add(obj)
-        return obj
-
-    def update(self, data: dict):
-        for key, value in data.items():
-            setattr(self, key, value)
-        return self
 
     def to_dict(self) -> dict:
         """转换为字典，统一使用 camelCase"""

@@ -4,9 +4,10 @@ from sqlalchemy import BigInteger, Integer
 
 from app.common.constant import DEFAULT_DATA_CENTER_COLOR
 from app.extensions.db import db
+from app.models.base import BaseModel
 
 
-class DataCenter(db.Model):
+class DataCenter(BaseModel):
     __tablename__ = "data_center"
 
     id = db.Column(
@@ -44,17 +45,6 @@ class DataCenter(db.Model):
             sqlite_where=db.text("is_deleted = 0"),
         ),
     )
-
-    @classmethod
-    def create(cls, data: dict):
-        obj = cls(**data)
-        db.session.add(obj)
-        return obj
-
-    def update(self, data: dict):
-        for key, value in data.items():
-            setattr(self, key, value)
-        return self
 
     def soft_delete(self):
         self.is_deleted = True

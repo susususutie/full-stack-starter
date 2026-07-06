@@ -4,31 +4,19 @@ import Layout from '../components/Layout';
 import TopologyCanvasTab from '../modules/dataCenter/components/TopologyCanvasTab';
 import TopologyRelationTab from '../modules/dataCenter/components/TopologyRelationTab';
 import RelationDrawer from '../modules/dataCenter/components/RelationDrawer';
-import { dataCenterApi } from '../api/dataCenter';
+import useCenterOptions from '../hooks/useCenterOptions';
 
 export default function DataCenterTopologyPage() {
   const [activeTab, setActiveTab] = useState('topology');
-  const [centerOptions, setCenterOptions] = useState([]);
+  const [centerOptions, loadCenterOptions] = useCenterOptions();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingRelation, setEditingRelation] = useState(null);
+  const [canvasRefreshKey, setCanvasRefreshKey] = useState(0);
+  const [relationRefreshKey, setRelationRefreshKey] = useState(0);
 
   useEffect(() => {
     loadCenterOptions();
-  }, []);
-
-  async function loadCenterOptions() {
-    try {
-      const result = await dataCenterApi.list({ page: 1, perPage: 100 });
-      setCenterOptions(
-        (result.items || []).map((item) => ({
-          value: item.id,
-          label: item.name
-        }))
-      );
-    } catch (error) {
-      console.error('加载数据中心选项失败', error);
-    }
-  }
+  }, [loadCenterOptions]);
 
   const handleEditRelation = useCallback((edge) => {
     const relation = { id: edge.id };
@@ -42,11 +30,11 @@ export default function DataCenterTopologyPage() {
   }, []);
 
   const handleRelationCreated = useCallback(() => {
-    // 拓扑画布创建关系后刷新关系列表
+    setRelationRefreshKey((k) => k + 1);
   }, []);
 
   const handleRelationDeleted = useCallback(() => {
-    // 关系删除后刷新画布
+    setCanvasRefreshKey((k) => k + 1);
   }, []);
 
   const handleDrawerClose = useCallback(() => {
@@ -55,6 +43,8 @@ export default function DataCenterTopologyPage() {
   }, []);
 
   const handleDrawerSuccess = useCallback(() => {
+    setCanvasRefreshKey((k) => k + 1);
+    setRelationRefreshKey((k) => k + 1);
     setActiveTab('relations');
   }, []);
 
@@ -64,6 +54,7 @@ export default function DataCenterTopologyPage() {
       label: '拓扑编排',
       children: (
         <TopologyCanvasTab
+          key={canvasRefreshKey}
           centerOptions={centerOptions}
           onEditRelation={handleEditRelation}
           onRelationCreated={handleRelationCreated}
@@ -75,6 +66,7 @@ export default function DataCenterTopologyPage() {
       label: '拓扑关系列表',
       children: (
         <TopologyRelationTab
+          key={relationRefreshKey}
           centerOptions={centerOptions}
           onEdit={handleEditFromTable}
           onDeleted={handleRelationDeleted}

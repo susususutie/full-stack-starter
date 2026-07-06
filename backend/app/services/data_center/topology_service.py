@@ -1,11 +1,13 @@
 from sqlalchemy import or_
 from sqlalchemy.orm import joinedload
 
-from app.common.exception import OperationError, ParamError
+from app.common.exception import ParamError
 from app.extensions.db import db, db_commit, db_flush
 from app.models.audit_log import AuditLog
 from app.models.data_center import DataCenter
 from app.models.data_center_topology import DataCenterTopology
+
+_RESOURCE_TYPE = "data_center_topology"
 
 
 class TopologyService:
@@ -80,9 +82,8 @@ class TopologyService:
         # 记录审计日志
         source_center = db.session.get(DataCenter, source_center_id)
         target_center = db.session.get(DataCenter, target_center_id)
-        TopologyService._create_audit_log(
-            "create",
-            relation.id,
+        AuditLog.log(
+            "create", _RESOURCE_TYPE, relation.id,
             f"创建拓扑关系: {source_center.name} -> {target_center.name}",
         )
         db_commit()
@@ -100,11 +101,7 @@ class TopologyService:
         if "isActive" in data:
             relation.update({"is_active": data["isActive"]})
 
-        TopologyService._create_audit_log(
-            "update",
-            relation.id,
-            f"更新拓扑关系: {relation.id}",
-        )
+        AuditLog.log("update", _RESOURCE_TYPE, relation.id, f"更新拓扑关系: {relation.id}")
         db_commit()
         return relation.to_dict()
 
@@ -112,14 +109,33 @@ class TopologyService:
     def delete_relation(relation_id: int) -> dict:
         """删除拓扑关系"""
         relation = TopologyService._get_existing_relation(relation_id)
-        TopologyService._create_audit_log(
-            "delete",
-            relation.id,
-            f"删除拓扑关系: {relation.id}",
-        )
+        AuditLog.log("delete", _RESOURCE_TYPE, relation.id, f"删除拓扑关系: {relation.id}")
         db.session.delete(relation)
         db_commit()
         return {}
+
+    @staticmethod
+    def get_relation_detail(relation_id: int) -> dict:
+        """获取单条拓扑关系详情（直接查询，避免加载全部关系）"""
+        relation = (
+            DataCenterTopology.query.options(
+                joinedload(DataCenterTopology.center_a),
+                joinedload(DataCenterTopology.center_b),
+            )
+            .filter(DataCenterTopology.id == relation_id)
+            .first()
+        )
+        if not relation:
+            raise ParamError(message="拓扑关系不存在")
+        return {
+            **relation.to_dict(),
+            "sourceCenterName": (
+                relation.center_a.name if relation.center_a else "已删除"
+            ),
+            "targetCenterName": (
+                relation.center_b.name if relation.center_b else "已删除"
+            ),
+        }
 
     @staticmethod
     def get_relation_list() -> list[dict]:
@@ -193,14 +209,3 @@ class TopologyService:
         detail = center.address_detail or ""
         return region + detail if detail else region
 
-    @staticmethod
-    def _create_audit_log(action_type: str, resource_id: int, content: str):
-        """创建审计日志"""
-        AuditLog.create(
-            {
-                "action_type": action_type,
-                "resource_type": "data_center_topology",
-                "resource_id": resource_id,
-                "content": content,
-            }
-        )
